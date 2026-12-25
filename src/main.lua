@@ -1,8 +1,13 @@
---!strict
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 
-local Config = require(script.Parent.modules.config)
+local env = (getgenv and getgenv()) or _G
+local requireModule = env.OlliesRequire
+if type(requireModule) ~= "function" then
+	error("[Ollies] OlliesRequire is missing; run src/loader.lua first.")
+end
+
+local Config = requireModule("modules/config.lua")
 
 local localPlayer = Players.LocalPlayer
 local playerGui = localPlayer:WaitForChild("PlayerGui")
@@ -76,7 +81,7 @@ content.Position = UDim2.fromOffset(12, 46)
 content.BackgroundTransparency = 1
 content.Parent = mainFrame
 
--- Toggle visibility with RightControl
+-- Toggle visibility with configured key
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	if gameProcessed then
 		return

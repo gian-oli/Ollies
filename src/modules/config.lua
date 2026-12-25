@@ -1,4 +1,3 @@
---!strict
 local Config = {
 	Name = "Ollies",
 	Version = "0.1.0",

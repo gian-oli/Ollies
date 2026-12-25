@@ -1,50 +1,50 @@
 {
   "allFiles": [
     {
-      "file": "/storage/emulated/0/AndroidIDEProjects/Ollies/src/modules/config.luau",
-      "selection": {
-        "end": {
-          "column": 0,
-          "index": 415,
-          "line": 21
-        },
-        "start": {
-          "column": 0,
-          "index": 415,
-          "line": 21
-        }
-      }
-    },
-    {
-      "file": "/storage/emulated/0/AndroidIDEProjects/Ollies/src/main.luau",
-      "selection": {
-        "end": {
-          "column": 0,
-          "index": 2632,
-          "line": 83
-        },
-        "start": {
-          "column": 0,
-          "index": 2632,
-          "line": 83
-        }
-      }
-    },
-    {
       "file": "/storage/emulated/0/AndroidIDEProjects/Ollies/src/loader.lua",
       "selection": {
         "end": {
           "column": 0,
-          "index": 82,
-          "line": 1
+          "index": 1183,
+          "line": 50
         },
         "start": {
           "column": 0,
-          "index": 82,
-          "line": 1
+          "index": 1183,
+          "line": 50
+        }
+      }
+    },
+    {
+      "file": "/storage/emulated/0/AndroidIDEProjects/Ollies/src/modules/config.lua",
+      "selection": {
+        "end": {
+          "column": 0,
+          "index": 415,
+          "line": 21
+        },
+        "start": {
+          "column": 0,
+          "index": 415,
+          "line": 21
+        }
+      }
+    },
+    {
+      "file": "/storage/emulated/0/AndroidIDEProjects/Ollies/src/main.lua",
+      "selection": {
+        "end": {
+          "column": 0,
+          "index": 2871,
+          "line": 92
+        },
+        "start": {
+          "column": 0,
+          "index": 2871,
+          "line": 92
         }
       }
     }
   ],
-  "selectedFile": "/storage/emulated/0/AndroidIDEProjects/Ollies/src/loader.lua"
+  "selectedFile": "/storage/emulated/0/AndroidIDEProjects/Ollies/src/main.lua"
 }
