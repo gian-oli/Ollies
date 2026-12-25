@@ -1,4 +1,5 @@
 local Players = game:GetService("Players")
+local TeleportService = game:GetService("TeleportService")
 local UserInputService = game:GetService("UserInputService")
 
 local env = (getgenv and getgenv()) or _G
@@ -78,7 +79,6 @@ header.BorderSizePixel = 0
 header.Parent = mainFrame
 addCorner(header, Config.Window.CornerRadius)
 
--- Square off only the bottom edge of the header so it sits flush with Content
 local headerBottomFill = Instance.new("Frame")
 headerBottomFill.Name = "HeaderBottomFill"
 headerBottomFill.Size = UDim2.new(1, 0, 0, 12)
@@ -124,17 +124,210 @@ closeBtn.Text = "X"
 closeBtn.Parent = header
 addCorner(closeBtn, UDim.new(0, 8))
 
--- Curved content container
+-- Sidebar panel (curved container)
+local sidebarWidth = 126
+local sidebar = Instance.new("Frame")
+sidebar.Name = "Sidebar"
+sidebar.Size = UDim2.new(0, sidebarWidth, 1, -64)
+sidebar.Position = UDim2.fromOffset(12, 48)
+sidebar.BackgroundColor3 = Config.Colors.Surface
+sidebar.BorderSizePixel = 0
+sidebar.ClipsDescendants = true
+sidebar.Parent = mainFrame
+addCorner(sidebar, UDim.new(0, 10))
+addStroke(sidebar, Config.Colors.Border, 1)
+
+local sidebarPadding = Instance.new("UIPadding")
+sidebarPadding.PaddingTop = UDim.new(0, 8)
+sidebarPadding.PaddingBottom = UDim.new(0, 8)
+sidebarPadding.PaddingLeft = UDim.new(0, 8)
+sidebarPadding.PaddingRight = UDim.new(0, 8)
+sidebarPadding.Parent = sidebar
+
+local sidebarList = Instance.new("UIListLayout")
+sidebarList.SortOrder = Enum.SortOrder.LayoutOrder
+sidebarList.Padding = UDim.new(0, 6)
+sidebarList.Parent = sidebar
+
+-- Content area container (curved)
 local content = Instance.new("Frame")
 content.Name = "Content"
-content.Size = UDim2.new(1, -24, 1, -64)
-content.Position = UDim2.fromOffset(12, 48)
+content.Size = UDim2.new(1, -(sidebarWidth + 32), 1, -64)
+content.Position = UDim2.fromOffset(sidebarWidth + 20, 48)
 content.BackgroundColor3 = Config.Colors.Surface
 content.BorderSizePixel = 0
 content.ClipsDescendants = true
 content.Parent = mainFrame
 addCorner(content, UDim.new(0, 10))
 addStroke(content, Config.Colors.Border, 1)
+
+-- Pages
+local pages = {}
+local navButtons = {}
+local navTabs = { "Home", "Farm", "Pets", "Events", "Settings" }
+
+local function createPage(name)
+	local page = Instance.new("ScrollingFrame")
+	page.Name = name .. "Page"
+	page.Size = UDim2.new(1, 0, 1, 0)
+	page.BackgroundTransparency = 1
+	page.BorderSizePixel = 0
+	page.ScrollBarThickness = 4
+	page.CanvasSize = UDim2.new(0, 0, 0, 0)
+	page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	page.Visible = false
+	page.Parent = content
+
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0, 12)
+	pad.PaddingBottom = UDim.new(0, 12)
+	pad.PaddingLeft = UDim.new(0, 12)
+	pad.PaddingRight = UDim.new(0, 12)
+	pad.Parent = page
+
+	pages[name] = page
+	return page
+end
+
+for _, tabName in ipairs(navTabs) do
+	createPage(tabName)
+end
+
+-- Home Page: Roblox Profile + Rejoin button (no alert/confirmation)
+local homePage = pages.Home
+
+local profileCard = Instance.new("Frame")
+profileCard.Name = "ProfileCard"
+profileCard.Size = UDim2.new(1, 0, 0, 74)
+profileCard.BackgroundColor3 = Config.Colors.Background
+profileCard.BorderSizePixel = 0
+profileCard.Parent = homePage
+addCorner(profileCard, UDim.new(0, 10))
+addStroke(profileCard, Config.Colors.Border, 1)
+
+local avatar = Instance.new("ImageLabel")
+avatar.Name = "Avatar"
+avatar.Size = UDim2.fromOffset(52, 52)
+avatar.Position = UDim2.fromOffset(11, 11)
+avatar.BackgroundColor3 = Config.Colors.Surface
+avatar.BorderSizePixel = 0
+avatar.Image = ""
+avatar.Parent = profileCard
+addCorner(avatar, UDim.new(0, 26))
+
+local displayNameLabel = Instance.new("TextLabel")
+displayNameLabel.Size = UDim2.new(1, -80, 0, 22)
+displayNameLabel.Position = UDim2.fromOffset(72, 14)
+displayNameLabel.BackgroundTransparency = 1
+displayNameLabel.Font = Enum.Font.GothamBold
+displayNameLabel.TextSize = 14
+displayNameLabel.TextColor3 = Config.Colors.Text
+displayNameLabel.TextXAlignment = Enum.TextXAlignment.Left
+displayNameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+displayNameLabel.Text = localPlayer.DisplayName
+displayNameLabel.Parent = profileCard
+
+local usernameLabel = Instance.new("TextLabel")
+usernameLabel.Size = UDim2.new(1, -80, 0, 18)
+usernameLabel.Position = UDim2.fromOffset(72, 36)
+usernameLabel.BackgroundTransparency = 1
+usernameLabel.Font = Enum.Font.Gotham
+usernameLabel.TextSize = 12
+usernameLabel.TextColor3 = Config.Colors.Muted
+usernameLabel.TextXAlignment = Enum.TextXAlignment.Left
+usernameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+usernameLabel.Text = "@" .. localPlayer.Name .. " (" .. tostring(localPlayer.UserId) .. ")"
+usernameLabel.Parent = profileCard
+
+task.spawn(function()
+	local ok, thumb = pcall(function()
+		return Players:GetUserThumbnailAsync(
+			localPlayer.UserId,
+			Enum.ThumbnailType.HeadShot,
+			Enum.ThumbnailSize.Size150x150
+		)
+	end)
+	if ok and thumb and avatar.Parent then
+		avatar.Image = thumb
+	end
+end)
+
+local rejoinBtn = Instance.new("TextButton")
+rejoinBtn.Name = "RejoinButton"
+rejoinBtn.Size = UDim2.new(1, 0, 0, 36)
+rejoinBtn.Position = UDim2.fromOffset(0, 84)
+rejoinBtn.BackgroundColor3 = Config.Colors.Accent
+rejoinBtn.BorderSizePixel = 0
+rejoinBtn.Font = Enum.Font.GothamBold
+rejoinBtn.TextSize = 13
+rejoinBtn.TextColor3 = Config.Colors.Text
+rejoinBtn.Text = "Rejoin"
+rejoinBtn.AutoButtonColor = true
+rejoinBtn.Parent = homePage
+addCorner(rejoinBtn, UDim.new(0, 8))
+
+rejoinBtn.MouseButton1Click:Connect(function()
+	local placeId = game.PlaceId
+	local jobId = game.JobId
+	if jobId ~= "" then
+		pcall(function()
+			TeleportService:TeleportToPlaceInstance(placeId, jobId, localPlayer)
+		end)
+	else
+		pcall(function()
+			TeleportService:Teleport(placeId, localPlayer)
+		end)
+	end
+end)
+
+-- Empty template lists for remaining tabs
+for _, tabName in ipairs({ "Farm", "Pets", "Events", "Settings" }) do
+	local page = pages[tabName]
+	local list = Instance.new("Frame")
+	list.Name = tabName .. "List"
+	list.Size = UDim2.new(1, 0, 1, 0)
+	list.BackgroundTransparency = 1
+	list.Parent = page
+
+	local layout = Instance.new("UIListLayout")
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0, 6)
+	layout.Parent = list
+end
+
+local function selectTab(tabName)
+	for name, page in pairs(pages) do
+		page.Visible = (name == tabName)
+	end
+	for name, btn in pairs(navButtons) do
+		local active = (name == tabName)
+		btn.BackgroundColor3 = active and Config.Colors.Accent or Config.Colors.Background
+		btn.TextColor3 = active and Config.Colors.Text or Config.Colors.Muted
+	end
+end
+
+for i, tabName in ipairs(navTabs) do
+	local btn = Instance.new("TextButton")
+	btn.Name = tabName .. "Tab"
+	btn.LayoutOrder = i
+	btn.Size = UDim2.new(1, 0, 0, 32)
+	btn.BackgroundColor3 = Config.Colors.Background
+	btn.BorderSizePixel = 0
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 12
+	btn.TextColor3 = Config.Colors.Muted
+	btn.Text = tabName
+	btn.AutoButtonColor = true
+	btn.Parent = sidebarList.Parent
+	addCorner(btn, UDim.new(0, 7))
+
+	navButtons[tabName] = btn
+	btn.MouseButton1Click:Connect(function()
+		selectTab(tabName)
+	end)
+end
+
+selectTab("Home")
 
 -- Bottom-right resize grip
 local resizeHandle = Instance.new("TextButton")
