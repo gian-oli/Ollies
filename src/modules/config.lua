@@ -6,7 +6,11 @@ local Config = {
 	Window = {
 		Width = 420,
 		Height = 280,
-		CornerRadius = UDim.new(0, 8),
+		MinWidth = 260,
+		MinHeight = 160,
+		MaxWidth = 760,
+		MaxHeight = 520,
+		CornerRadius = UDim.new(0, 12),
 	},
 
 	Colors = {
@@ -15,6 +19,7 @@ local Config = {
 		Accent = Color3.fromRGB(98, 120, 255),
 		Text = Color3.fromRGB(240, 240, 245),
 		Muted = Color3.fromRGB(150, 150, 165),
+		Border = Color3.fromRGB(54, 54, 64),
 	},
 }
 
