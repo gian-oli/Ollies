@@ -87,12 +87,13 @@ local Theme = {
 	Panel = Color3.fromRGB(23, 25, 34),
 	Card = Color3.fromRGB(30, 33, 45),
 	Accent = Color3.fromRGB(112, 82, 255),
-	AccentHover = Color3.fromRGB(130, 104, 255),
 	Border = Color3.fromRGB(58, 63, 84),
+	WhiteBorder = Color3.fromRGB(255, 255, 255),
 	Text = Color3.fromRGB(240, 242, 248),
 	Muted = Color3.fromRGB(145, 152, 172),
 	GreenBg = Color3.fromRGB(24, 54, 42),
 	GreenFg = Color3.fromRGB(72, 214, 148),
+	WarnFg = Color3.fromRGB(255, 188, 92),
 }
 
 local function corner(parent, px)
@@ -102,10 +103,10 @@ local function corner(parent, px)
 	return c
 end
 
-local function stroke(parent, color, transparency)
+local function stroke(parent, color, transparency, thickness)
 	local s = Instance.new("UIStroke")
 	s.Color = color or Theme.Border
-	s.Thickness = 1
+	s.Thickness = thickness or 1
 	s.Transparency = transparency or 0.65
 	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	s.Parent = parent
@@ -140,11 +141,15 @@ miniButton.Text = Config.Name
 miniButton.Visible = false
 miniButton.Parent = screenGui
 corner(miniButton, 13)
-stroke(miniButton, Theme.Border, 0.45)
+stroke(miniButton, Theme.WhiteBorder, 0.35, 1)
 
--- Main window (compact)
-local initW = math.min(Config.Window.Width or 340, 340)
-local initH = math.min(Config.Window.Height or 206, 206)
+-- Main window (white border)
+local initW = math.min(Config.Window.Width or 348, 348)
+local initH = math.min(Config.Window.Height or 214, 214)
+local minW = Config.Window.MinWidth or 270
+local minH = Config.Window.MinHeight or 175
+local maxW = Config.Window.MaxWidth or 680
+local maxH = Config.Window.MaxHeight or 460
 
 local mainFrame = Instance.new("Frame")
 mainFrame.Name = "MainFrame"
@@ -155,7 +160,7 @@ mainFrame.BorderSizePixel = 0
 mainFrame.ClipsDescendants = true
 mainFrame.Parent = screenGui
 corner(mainFrame, 11)
-stroke(mainFrame, Theme.Border, 0.5)
+stroke(mainFrame, Theme.WhiteBorder, 0.2, 1)
 
 -- Top bar
 local header = Instance.new("Frame")
@@ -163,14 +168,17 @@ header.Name = "Header"
 header.Size = UDim2.new(1, 0, 0, 28)
 header.BackgroundColor3 = Theme.Panel
 header.BorderSizePixel = 0
+header.ZIndex = 2
 header.Parent = mainFrame
 corner(header, 11)
+stroke(header, Theme.Border, 0.55, 1)
 
 local headerFill = Instance.new("Frame")
 headerFill.Size = UDim2.new(1, 0, 0, 9)
 headerFill.Position = UDim2.new(0, 0, 1, -9)
 headerFill.BackgroundColor3 = Theme.Panel
 headerFill.BorderSizePixel = 0
+headerFill.ZIndex = 2
 headerFill.Parent = header
 
 local dot = Instance.new("Frame")
@@ -178,6 +186,7 @@ dot.Size = UDim2.fromOffset(6, 6)
 dot.Position = UDim2.new(0, 10, 0.5, -3)
 dot.BackgroundColor3 = Theme.Accent
 dot.BorderSizePixel = 0
+dot.ZIndex = 3
 dot.Parent = header
 corner(dot, 3)
 
@@ -190,6 +199,7 @@ title.TextSize = 10
 title.TextColor3 = Theme.Text
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.Text = Config.Name
+title.ZIndex = 3
 title.Parent = header
 
 local verBadge = Instance.new("TextLabel")
@@ -201,9 +211,10 @@ verBadge.Font = Enum.Font.GothamMedium
 verBadge.TextSize = 8
 verBadge.TextColor3 = Theme.Muted
 verBadge.Text = "v" .. tostring(Config.Version)
+verBadge.ZIndex = 3
 verBadge.Parent = header
 corner(verBadge, 5)
-stroke(verBadge, Theme.Border, 0.7)
+stroke(verBadge, Theme.Border, 0.65, 1)
 
 local minBtn = Instance.new("TextButton")
 minBtn.Size = UDim2.fromOffset(20, 20)
@@ -214,8 +225,10 @@ minBtn.Font = Enum.Font.GothamBold
 minBtn.TextSize = 10
 minBtn.TextColor3 = Theme.Muted
 minBtn.Text = "-"
+minBtn.ZIndex = 3
 minBtn.Parent = header
 corner(minBtn, 5)
+stroke(minBtn, Theme.Border, 0.65, 1)
 
 local closeBtn = Instance.new("TextButton")
 closeBtn.Size = UDim2.fromOffset(20, 20)
@@ -226,10 +239,12 @@ closeBtn.Font = Enum.Font.GothamBold
 closeBtn.TextSize = 9
 closeBtn.TextColor3 = Theme.Muted
 closeBtn.Text = "X"
+closeBtn.ZIndex = 3
 closeBtn.Parent = header
 corner(closeBtn, 5)
+stroke(closeBtn, Theme.Border, 0.65, 1)
 
--- Sidebar
+-- Sidebar (white border)
 local sideW = 86
 local sidebar = Instance.new("Frame")
 sidebar.Name = "Sidebar"
@@ -238,9 +253,10 @@ sidebar.Position = UDim2.fromOffset(7, 35)
 sidebar.BackgroundColor3 = Theme.Panel
 sidebar.BorderSizePixel = 0
 sidebar.ClipsDescendants = true
+sidebar.ZIndex = 2
 sidebar.Parent = mainFrame
 corner(sidebar, 9)
-stroke(sidebar, Theme.Border, 0.7)
+stroke(sidebar, Theme.WhiteBorder, 0.25, 1)
 
 local sidePad = Instance.new("UIPadding")
 sidePad.PaddingTop = UDim.new(0, 6)
@@ -262,9 +278,10 @@ content.Position = UDim2.fromOffset(sideW + 14, 35)
 content.BackgroundColor3 = Theme.Panel
 content.BorderSizePixel = 0
 content.ClipsDescendants = true
+content.ZIndex = 2
 content.Parent = mainFrame
 corner(content, 9)
-stroke(content, Theme.Border, 0.7)
+stroke(content, Theme.Border, 0.45, 1)
 
 local tabSpecs = {
 	{ Name = "Home", Icon = 7733960981 },
@@ -288,11 +305,12 @@ for _, spec in ipairs(tabSpecs) do
 	page.CanvasSize = UDim2.new(0, 0, 0, 0)
 	page.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	page.Visible = false
+	page.ZIndex = 2
 	page.Parent = content
 
 	local pad = Instance.new("UIPadding")
 	pad.PaddingTop = UDim.new(0, 8)
-	pad.PaddingBottom = UDim.new(0, 8)
+	pad.PaddingBottom = UDim.new(0, 22)
 	pad.PaddingLeft = UDim.new(0, 8)
 	pad.PaddingRight = UDim.new(0, 8)
 	pad.Parent = page
@@ -309,7 +327,7 @@ profileCard.BackgroundColor3 = Theme.Card
 profileCard.BorderSizePixel = 0
 profileCard.Parent = homePage
 corner(profileCard, 8)
-stroke(profileCard, Theme.Border, 0.7)
+stroke(profileCard, Theme.Border, 0.5, 1)
 
 local avatarRing = Instance.new("Frame")
 avatarRing.Size = UDim2.fromOffset(42, 42)
@@ -318,7 +336,7 @@ avatarRing.BackgroundColor3 = Theme.Panel
 avatarRing.BorderSizePixel = 0
 avatarRing.Parent = profileCard
 corner(avatarRing, 21)
-stroke(avatarRing, Theme.Accent, 0.55)
+stroke(avatarRing, Theme.Accent, 0.55, 1)
 
 local avatar = Instance.new("ImageLabel")
 avatar.Size = UDim2.new(1, -4, 1, -4)
@@ -402,6 +420,7 @@ rejoinBtn.Text = ""
 rejoinBtn.AutoButtonColor = true
 rejoinBtn.Parent = homePage
 corner(rejoinBtn, 8)
+stroke(rejoinBtn, Theme.Border, 0.65, 1)
 
 local rejoinIcon = icon(rejoinBtn, 7734053495, 12, UDim2.new(0.5, -44, 0.5, -6))
 rejoinIcon.ImageColor3 = Theme.Text
@@ -423,7 +442,7 @@ metaBar.BackgroundColor3 = Theme.Card
 metaBar.BorderSizePixel = 0
 metaBar.Parent = homePage
 corner(metaBar, 7)
-stroke(metaBar, Theme.Border, 0.72)
+stroke(metaBar, Theme.Border, 0.55, 1)
 
 local metaLbl = Instance.new("TextLabel")
 metaLbl.Size = UDim2.new(1, -12, 1, 0)
@@ -451,31 +470,78 @@ trackThread(function()
 end)
 
 local isRejoining = false
+local fallbackToAnyServer = false
+
+trackConn(TeleportService.TeleportInitFailed:Connect(function(player, teleportResult, errorMessage)
+	if isShuttingDown or player ~= localPlayer then
+		return
+	end
+	warn("[Ollies] TeleportInitFailed:", tostring(teleportResult), tostring(errorMessage))
+	if fallbackToAnyServer then
+		fallbackToAnyServer = false
+		pcall(function()
+			TeleportService:Teleport(game.PlaceId, localPlayer)
+		end)
+	end
+	if rejoinLbl.Parent then
+		rejoinLbl.TextColor3 = Theme.WarnFg
+		rejoinLbl.Text = "Retry Failed"
+		task.delay(2, function()
+			if not isShuttingDown and rejoinLbl.Parent then
+				isRejoining = false
+				rejoinLbl.TextColor3 = Theme.Text
+				rejoinLbl.Text = "Rejoin Server"
+			end
+		end)
+	end
+end))
+
 trackConn(rejoinBtn.MouseButton1Click:Connect(function()
 	if isShuttingDown or isRejoining then
 		return
 	end
 	isRejoining = true
+	rejoinLbl.TextColor3 = Theme.Text
 	rejoinLbl.Text = "Rejoining..."
 
 	local placeId = game.PlaceId
 	local jobId = game.JobId
 
 	task.spawn(function()
-		local ok = false
+		local queued = (type(queue_on_teleport) == "function")
+		if queued then
+			pcall(queue_on_teleport, string.format(
+				'loadstring(game:HttpGet("https://raw.githubusercontent.com/gian-oli/Ollies/develop/src/loader.lua"))()'
+			))
+		end
+
 		if jobId ~= "" then
-			ok = pcall(function()
+			fallbackToAnyServer = true
+			local ok, err = pcall(function()
 				TeleportService:TeleportToPlaceInstance(placeId, jobId, localPlayer)
 			end)
-		end
-		if not ok then
-			pcall(function()
+			if not ok then
+				warn("[Ollies] TeleportToPlaceInstance error:", tostring(err))
+				fallbackToAnyServer = false
+				pcall(function()
+					TeleportService:Teleport(placeId, localPlayer)
+				end)
+			end
+		else
+			fallbackToAnyServer = false
+			local ok, err = pcall(function()
 				TeleportService:Teleport(placeId, localPlayer)
 			end)
+			if not ok then
+				warn("[Ollies] Teleport error:", tostring(err))
+			end
 		end
-		task.wait(3)
+
+		task.wait(5)
 		if not isShuttingDown and rejoinLbl.Parent then
 			isRejoining = false
+			fallbackToAnyServer = false
+			rejoinLbl.TextColor3 = Theme.Text
 			rejoinLbl.Text = "Rejoin Server"
 		end
 	end)
@@ -544,6 +610,22 @@ end
 
 selectTab("Home")
 
+-- Bottom-right resize handle (layered above content, no outside clip)
+local resizeHandle = Instance.new("TextButton")
+resizeHandle.Name = "ResizeHandle"
+resizeHandle.Size = UDim2.fromOffset(14, 14)
+resizeHandle.Position = UDim2.new(1, -16, 1, -16)
+resizeHandle.BackgroundColor3 = Theme.Card
+resizeHandle.BorderSizePixel = 0
+resizeHandle.Font = Enum.Font.GothamBold
+resizeHandle.TextSize = 8
+resizeHandle.TextColor3 = Theme.Text
+resizeHandle.Text = "◢"
+resizeHandle.ZIndex = 6
+resizeHandle.Parent = mainFrame
+corner(resizeHandle, 4)
+stroke(resizeHandle, Theme.WhiteBorder, 0.45, 1)
+
 -- Drag & resize
 local dragState = nil
 
@@ -578,6 +660,12 @@ trackConn(miniButton.InputBegan:Connect(function(input)
 	end
 end))
 
+trackConn(resizeHandle.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		beginDrag("resize", mainFrame, input)
+	end
+end))
+
 trackConn(UserInputService.InputChanged:Connect(function(input)
 	if isShuttingDown or not dragState or input ~= dragState.input then
 		return
@@ -592,6 +680,10 @@ trackConn(UserInputService.InputChanged:Connect(function(input)
 		local x = clamp(dragState.startPos.X + delta.X, 0, math.max(0, vp.X - sz.X))
 		local y = clamp(dragState.startPos.Y + delta.Y, 0, math.max(0, vp.Y - sz.Y))
 		dragState.target.Position = UDim2.fromOffset(x, y)
+	elseif dragState.mode == "resize" then
+		local nextW = clamp(dragState.startSize.X + delta.X, minW, maxW)
+		local nextH = clamp(dragState.startSize.Y + delta.Y, minH, maxH)
+		mainFrame.Size = UDim2.fromOffset(nextW, nextH)
 	end
 end))
 
