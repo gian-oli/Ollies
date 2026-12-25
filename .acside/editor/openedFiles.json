@@ -1,0 +1,50 @@
+{
+  "allFiles": [
+    {
+      "file": "/storage/emulated/0/AndroidIDEProjects/Ollies/src/modules/config.luau",
+      "selection": {
+        "end": {
+          "column": 0,
+          "index": 415,
+          "line": 21
+        },
+        "start": {
+          "column": 0,
+          "index": 415,
+          "line": 21
+        }
+      }
+    },
+    {
+      "file": "/storage/emulated/0/AndroidIDEProjects/Ollies/src/main.luau",
+      "selection": {
+        "end": {
+          "column": 0,
+          "index": 2632,
+          "line": 83
+        },
+        "start": {
+          "column": 0,
+          "index": 2632,
+          "line": 83
+        }
+      }
+    },
+    {
+      "file": "/storage/emulated/0/AndroidIDEProjects/Ollies/src/loader.lua",
+      "selection": {
+        "end": {
+          "column": 0,
+          "index": 82,
+          "line": 1
+        },
+        "start": {
+          "column": 0,
+          "index": 82,
+          "line": 1
+        }
+      }
+    }
+  ],
+  "selectedFile": "/storage/emulated/0/AndroidIDEProjects/Ollies/src/loader.lua"
+}
